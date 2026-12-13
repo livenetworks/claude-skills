@@ -335,15 +335,12 @@ Module-level infrastructure (`DOMContentLoaded` boot, the body MutationObserver,
 | Layer | Mechanism | Purpose |
 |-------|-----------|---------|
 | External | Attributes | Coordinator → component control (visible in DOM Inspector) |
-| Internal | Proxy | Complex data (arrays, objects), auto-triggers render |
+| Internal | Instance fields | Complex data (arrays, objects); a change is shown by calling the batched `schedule()` |
 
 ### Principles
 
-- **Batching is mandatory** — never wire Proxy onChange directly to render. Use microtask coalescing so multiple sync state changes produce one render.
-- **Attribute bridge** — when a coordinator sets a data attribute, the MutationObserver calls a bridge method that syncs the attribute value into the Proxy state. This triggers the batched render.
-- **Shallow Proxy** for flat state (strings, numbers, booleans)
-- **Deep Proxy** for nested state (arrays, objects)
-- **No Proxy needed** for services (global service pattern)
+- **Batching is mandatory** — never call `_render()` directly after a state change. Use microtask coalescing (`createBatcher`) so multiple sync state changes produce one render.
+- **Attribute bridge** — when a coordinator sets a data attribute, the shared attribute observer runs the declared effect, and the effect updates instance state and schedules the batched render.
 
 ---
 
@@ -364,8 +361,7 @@ Module-level infrastructure (`DOMContentLoaded` boot, the body MutationObserver,
   **Allowed exception — runtime geometry:** a number you compute *this frame* may be set inline, because no static class can hold it — floating position (`top`/`left`), virtualization/autoresize size (`height`/`width`), data-driven fill (`width: N%`). The visual treatment (position context, `z-index`, color, `display`) still belongs in SCSS. Tell: if it's a *look* → SCSS; if it's a *number you just computed* → inline.
 - `alert()`, `confirm()`, `prompt()` — never use
 - Throwing exceptions in event handlers — catch and `console.warn`
-- Manual render calls after state change — use Proxy + batcher
-- Wiring Proxy onChange directly to render without batching
+- Calling `_render()` directly after a state change — call the batched `schedule()`
 - Debounce on client-side search — data is in local cache, filter is synchronous
 
 ### Guards

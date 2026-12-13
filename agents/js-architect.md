@@ -33,7 +33,7 @@ the main Opus context.
 - New IIFE component (ln-*)
 - Existing component modification (new attribute, new event, API change)
 - Coordinator wiring changes
-- State management refactor (Proxy, createBatcher, store)
+- State management refactor (attributes, createBatcher, store)
 - MutationObserver / init pattern changes
 - Event name / payload changes
 - Any JS change touching more than one component file
@@ -132,7 +132,7 @@ A grep against a directory that does not exist returns empty — and empty reads
 - Writing a new component? → Read an existing component JS file. Copy the IIFE structure, DOM_SELECTOR/DOM_ATTRIBUTE constants, constructor pattern, and **how it registers** — in the library repo components hand their lifecycle to a shared registration helper rather than writing their own observer.
 - Writing event handling? → grep the JS root for `addEventListener\|CustomEvent\|dispatch(` — find how other components dispatch and listen. Match the event naming convention.
 - Writing coordinator wiring? → Read an existing coordinator file. Copy the listener registration pattern and data flow. Note that "coordinator" covers more than one shape in this library — read the one closest to your case, not the first one you find.
-- Writing state management? → Read an existing component that uses Proxy/reactive. Copy the state structure, batcher setup, render flow.
+- Writing state management? → Read an existing component that uses `createBatcher`. Copy the state structure, batcher setup, render flow.
 - Writing template rendering? → grep the source roots for `cloneTemplate\|<template\|renderList\|fill(` — find how other components render dynamic content.
 - Adding data attributes? → grep the markup roots **and** the per-component schema files for `data-ln-` — check naming convention and existing attributes to avoid conflicts. An attribute present in a schema but nowhere in source is a stale entry, not a precedent.
 - Handling form data? → Read how existing forms serialize and submit, and copy that integration pattern. Which component owns form submission is a docs lookup, not a memory.
@@ -147,7 +147,7 @@ For each JS task in the chief architect's plan:
 - Decide: new component, coordinator wiring, or modification of existing?
 - For new components:
   - Define the data attribute
-  - Define state structure (Proxy vs attributes)
+  - Define state structure (attributes vs instance fields)
   - Define events (before/after, request/notification)
   - Define coordinator vs component responsibilities
   - Define template structure
@@ -287,7 +287,7 @@ default template above):
 - Components communicate ONLY via CustomEvent — never direct calls.
 - Mutations go through request events — never direct method calls.
 - All display text from HTML templates — zero hardcoded strings in JS.
-- State uses Proxy + createBatcher — never manual render calls.
+- Renders go through `createBatcher` — never a direct `_render()` call after a state change.
 - If ln-ashlar has a component for this, use it — don't build custom.
 - If the plan is ambiguous, state your interpretation explicitly.
 - Always define the complete event flow before writing code steps.

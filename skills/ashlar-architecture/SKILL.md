@@ -53,7 +53,7 @@ Client-Side Data Cache
 UI Rendering
   │  Declarative DOM binding for single elements
   │  Keyed list rendering for collections
-  │  Reactive state (Proxy) drives DOM updates
+  │  Batched renders (`createBatcher`) write state to the DOM
   │  No virtual DOM — direct DOM manipulation
 ```
 

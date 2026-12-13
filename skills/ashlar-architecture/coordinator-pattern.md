@@ -45,7 +45,10 @@ This is the kind you write.
 **Use your own attribute namespace, never the library's.** Below, `data-app-*` is
 a placeholder — substitute your project's prefix. The library owns `data-{lib}-*`;
 a project coordinator writing into that namespace couples your application to
-library internals that will be refactored out from under you.
+library internals that will be refactored out from under you. A component you write
+declares its attributes in `attributes`: the declared effect runs for that exact
+`data-app-*` name, and an undeclared name triggers nothing (see the "Project prefixes"
+section of the `ln-core` README).
 
 ```
 app-profile:switched   →  coordinator  →  sidebar[data-app-active-profile] = id
